@@ -6,6 +6,15 @@
 
 #define NPROC (16)
 
+#define MAX_SYSCALL_NUM 500
+
+typedef enum {
+	UnInit,
+	Ready,
+	Running,
+	Exited,
+} TaskStatus;
+
 // Saved registers for kernel context switches.
 struct context {
 	uint64 ra;
@@ -32,20 +41,27 @@ enum procstate { UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
 struct proc {
 	enum procstate state; // Process state
 	int pid; // Process ID
-	pagetable_t pagetable; // User page table
-	uint64 ustack;
+	uint64 ustack; // Virtual address of user stack
 	uint64 kstack; // Virtual address of kernel stack
 	struct trapframe *trapframe; // data page for trampoline.S
 	struct context context; // swtch() here to run process
-	uint64 max_page;
+	pagetable_t pagetable;
+    uint64 max_page;
 	/*
 	* LAB1: you may need to add some new fields here
 	*/
+	unsigned int syscall_times[MAX_SYSCALL_NUM]; // the times of each syscall called by this process
+	int time; // the time of this process running on CPU
 };
 
 /*
 * LAB1: you may need to define struct for TaskInfo here
 */
+struct TaskInfo {
+	TaskStatus status;
+	unsigned int syscall_times[MAX_SYSCALL_NUM];
+	int time;
+};
 
 struct proc *curr_proc();
 void exit(int);
